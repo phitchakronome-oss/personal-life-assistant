@@ -1,13 +1,15 @@
+import type { Prisma } from '@prisma/client'
 import { prisma } from '~/server/utils/prisma'
+import { handleServerError } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
   try {
     const query = getQuery(event)
-    const category = query.category as string | undefined
-    const search = (query.search as string | undefined)?.trim()
-    const tag = (query.tag as string | undefined)?.trim()
+    const category = typeof query.category === 'string' ? query.category : undefined
+    const search = typeof query.search === 'string' ? query.search.trim() : undefined
+    const tag = typeof query.tag === 'string' ? query.tag.trim() : undefined
 
-    const where: any = {}
+    const where: Prisma.NoteWhereInput = {}
 
     if (category && category !== 'ALL') {
       where.category = category
@@ -33,10 +35,7 @@ export default defineEventHandler(async (event) => {
       ...note,
       tags: JSON.parse(note.tags || '[]') as string[]
     }))
-  } catch (error: any) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message || 'Failed to fetch notes'
-    })
+  } catch (error: unknown) {
+    return handleServerError(error, 'Failed to fetch notes')
   }
 })

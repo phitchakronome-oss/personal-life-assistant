@@ -20,4 +20,7 @@ export interface ChatSessionItem {
   createdAt: string | Date
   updatedAt: string | Date
   messages?: ChatMessageItem[]
+  _count?: {
+    messages: number
+  }
 }

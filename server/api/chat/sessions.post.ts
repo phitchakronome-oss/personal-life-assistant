@@ -1,8 +1,9 @@
 import { prisma } from '~/server/utils/prisma'
+import { handleServerError } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
   try {
-    const body = await readBody(event).catch(() => ({}))
+    const body = await readBody<{ title?: string }>(event).catch(() => ({} as { title?: string }))
     const title = body?.title?.trim() || 'บทสนทนาใหม่'
 
     const session = await prisma.chatSession.create({
@@ -10,10 +11,7 @@ export default defineEventHandler(async (event) => {
     })
 
     return session
-  } catch (error: any) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message || 'Failed to create chat session'
-    })
+  } catch (error: unknown) {
+    return handleServerError(error, 'Failed to create chat session')
   }
 })

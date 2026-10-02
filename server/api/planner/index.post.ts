@@ -1,5 +1,6 @@
 import { prisma } from '~/server/utils/prisma'
 import { CreateTaskSchema } from '~/types/planner'
+import { handleServerError } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -18,17 +19,7 @@ export default defineEventHandler(async (event) => {
     })
 
     return task
-  } catch (error: any) {
-    if (error.name === 'ZodError') {
-      throw createError({
-        statusCode: 400,
-        statusMessage: error.errors[0]?.message || 'Validation error'
-      })
-    }
-
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message || 'Failed to create schedule item'
-    })
+  } catch (error: unknown) {
+    return handleServerError(error, 'Failed to create schedule item')
   }
 })

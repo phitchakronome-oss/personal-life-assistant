@@ -1,5 +1,6 @@
 import { prisma } from '~/server/utils/prisma'
 import { CreateNoteSchema } from '~/types/note'
+import { handleServerError } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -19,17 +20,7 @@ export default defineEventHandler(async (event) => {
       ...note,
       tags: JSON.parse(note.tags) as string[]
     }
-  } catch (error: any) {
-    if (error.name === 'ZodError') {
-      throw createError({
-        statusCode: 400,
-        statusMessage: error.errors[0]?.message || 'Validation error'
-      })
-    }
-
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message || 'Failed to create note'
-    })
+  } catch (error: unknown) {
+    return handleServerError(error, 'Failed to create note')
   }
 })

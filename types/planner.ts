@@ -26,6 +26,7 @@ export interface WeeklyTaskItem {
   endTime?: string | null
   category?: string | null
   isCompleted?: boolean
+  weekStartDate?: string
   createdAt: string | Date
   updatedAt: string | Date
 }

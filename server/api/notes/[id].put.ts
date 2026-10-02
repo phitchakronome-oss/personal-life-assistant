@@ -1,5 +1,7 @@
+import type { Prisma } from '@prisma/client'
 import { prisma } from '~/server/utils/prisma'
 import { UpdateNoteSchema } from '~/types/note'
+import { handleServerError } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -11,7 +13,7 @@ export default defineEventHandler(async (event) => {
     const body = await readBody(event)
     const validated = UpdateNoteSchema.parse(body)
 
-    const updateData: any = {}
+    const updateData: Prisma.NoteUpdateInput = {}
     if (validated.title !== undefined) updateData.title = validated.title
     if (validated.content !== undefined) updateData.content = validated.content
     if (validated.category !== undefined) updateData.category = validated.category
@@ -26,17 +28,7 @@ export default defineEventHandler(async (event) => {
       ...updatedNote,
       tags: JSON.parse(updatedNote.tags) as string[]
     }
-  } catch (error: any) {
-    if (error.name === 'ZodError') {
-      throw createError({
-        statusCode: 400,
-        statusMessage: error.errors[0]?.message || 'Validation error'
-      })
-    }
-
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message || 'Failed to update note'
-    })
+  } catch (error: unknown) {
+    return handleServerError(error, 'Failed to update note')
   }
 })

@@ -1,4 +1,5 @@
 import { prisma } from '~/server/utils/prisma'
+import { handleServerError } from '~/server/utils/error'
 
 export default defineEventHandler(async () => {
   try {
@@ -11,10 +12,7 @@ export default defineEventHandler(async () => {
       }
     })
     return sessions
-  } catch (error: any) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message || 'Failed to fetch chat sessions'
-    })
+  } catch (error: unknown) {
+    return handleServerError(error, 'Failed to fetch chat sessions')
   }
 })

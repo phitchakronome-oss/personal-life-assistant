@@ -1,4 +1,5 @@
 import { prisma } from '~/server/utils/prisma'
+import { handleServerError } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -12,10 +13,7 @@ export default defineEventHandler(async (event) => {
     })
 
     return { success: true, message: 'Task deleted successfully' }
-  } catch (error: any) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message || 'Failed to delete task'
-    })
+  } catch (error: unknown) {
+    return handleServerError(error, 'Failed to delete task')
   }
 })

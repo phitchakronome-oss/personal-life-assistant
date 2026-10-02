@@ -1,5 +1,6 @@
 import { prisma } from '~/server/utils/prisma'
 import { UpdateTaskSchema } from '~/types/planner'
+import { handleServerError } from '~/server/utils/error'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -17,17 +18,7 @@ export default defineEventHandler(async (event) => {
     })
 
     return updatedTask
-  } catch (error: any) {
-    if (error.name === 'ZodError') {
-      throw createError({
-        statusCode: 400,
-        statusMessage: error.errors[0]?.message || 'Validation error'
-      })
-    }
-
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message || 'Failed to update schedule item'
-    })
+  } catch (error: unknown) {
+    return handleServerError(error, 'Failed to update schedule item')
   }
 })
