@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model WeeklyTask {
+  id            String   @id @default(cuid())
+  content       String   // กิจกรรม / สิ่งที่ทำ
+  dayOfWeek     Int      // 1 (Monday) ถึง 7 (Sunday)
+  startTime     String?  // เวลาเริ่มต้น เช่น "08:30"
+  endTime       String?  // เวลาสิ้นสุด เช่น "17:30"
+  category      String?  // หมวดหมู่กิจกรรม เช่น WORK, STUDY, EXERCISE, PERSONAL, ROUTINE
+  isCompleted   Boolean  @default(false)
+  weekStartDate String   @default("WEEKLY")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([dayOfWeek])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  content   String   @default("") // Rich text content (HTML / text / JSON)
+  category  String   @default("VOCABULARY") // "VOCABULARY" | "FRAMEWORK"
+  tags      String   @default("[]") // Stored as JSON string array e.g. ["Nuxt", "Vue"]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+}
+
+model ChatSession {
+  id        String        @id @default(cuid())
+  title     String        @default("บทสนทนาใหม่")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id        String      @id @default(cuid())
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String      // 'user' | 'assistant'
+  content   String
+  createdAt DateTime    @default(now())
+
+  @@index([sessionId])
+}
